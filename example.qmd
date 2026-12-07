@@ -1,0 +1,34 @@
+---
+title: cjk-softbreak example
+filters:
+  - cjk-softbreak
+format: html
+---
+
+## Wrapped Japanese
+
+葉に風が当たると、
+表面のすぐそばに空気のよどんだ層ができる。
+この層が薄いほど熱はよく逃げる。
+
+Renders as one run of text with no space inside it.
+Without the filter it reads `当たると、 表面の`.
+
+## What keeps its space
+
+English words still
+wrap into "word wrap".
+
+コードとの境目は
+`foamToVTK` の前後で空白が残る。
+
+リンクの前後も
+[Quarto](https://quarto.org) のように空白が残る。
+
+## Korean is left alone
+
+한국어 단어
+사이는 공백이 필요하다.
+
+Korean separates words with spaces, so the break stays.
+Pandoc's own extension joins these two words; this filter does not.

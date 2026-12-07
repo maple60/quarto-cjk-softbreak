@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compare-with-pandoc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Quarto brings its own pandoc; the test prefers it, because that is
+      # the binary Quarto itself runs.
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Compare the filter against pandoc's own extension
+        run: python3 test/compare_with_pandoc.py
+
+      - name: Render the example and check the space is gone
+        run: |
+          quarto render example.qmd --to html
+          python3 - <<'PY'
+          import re, sys
+          html = open("example.html", encoding="utf-8").read()
+          body = re.search(r"<main\b.*?</main>", html, re.S).group(0)
+          # the example quotes the broken output inside a code span on purpose
+          body = re.sub(r"<code\b.*?</code>", "", body, flags=re.S)
+          text = re.sub(r"<[^>]+>", "", body)
+          bad = re.findall(r"[、。ぁ-んァ-ヶ一-鿿] [ぁ-んァ-ヶ一-鿿]", text)
+          if bad:
+              sys.exit("space still present between wide characters: %r" % bad[:5])
+          if "word wrap" not in text:
+              sys.exit("English wrapping lost its space")
+          print("ok")
+          PY

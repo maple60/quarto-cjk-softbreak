@@ -1,0 +1,11 @@
+/_site/
+/.quarto/
+*_files/
+*.html
+!test/*.html
+__pycache__/
+
+# 引継ぎ用のメモ。公開しない
+HANDOFF.md
+
+/.luarc.json
